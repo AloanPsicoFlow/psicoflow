@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PsicoFlow | Gestão para Psicólogos</title>
+<style>
+:root {
+  --green:#193B3A;
+  --sage:#A7C8B9;
+  --bg:#F5F6F2;
+  --white:#fff;
+  --text:#283B35;
+  --muted:#82908A;
+  --border:#E7EBE6;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--green);color:white;padding:28px 18px;flex-shrink:0}
+.logo{font-size:25px;font-weight:750;margin-bottom:7px}
+.tagline{font-size:11px;color:#B8D2C8;margin-bottom:45px}
+.nav-label{font-size:10px;color:#A7C8B9;margin:25px 12px 12px;letter-spacing:1.4px}
+.nav button{width:100%;border:0;background:none;color:#D3E1DA;text-align:left;padding:13px 14px;border-radius:9px;margin:3px 0;cursor:pointer;font-size:14px}
+.nav button:hover,.nav button.active{background:#315652;color:white}
+.main{flex:1;min-width:0;padding:34px 4%;max-width:1600px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:35px;gap:15px}
+h1{font-size:27px;margin:0 0 7px}
+.subtitle{font-size:13px;color:var(--muted)}
+.avatar{background:#DDEAE2;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;color:var(--green);font-weight:bold}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:25px}
+.card{background:white;border:1px solid var(--border);border-radius:14px;padding:21px}
+.card-label{font-size:12px;color:var(--muted)}
+.card-value{font-size:27px;font-weight:700;margin:14px 0 5px}
+.card-icon{font-size:20px;color:#558779}
+.panel{background:white;border:1px solid var(--border);border-radius:14px;padding:23px;margin-bottom:20px}
+.panel h2{font-size:17px;margin:0 0 20px}
+.appointment{display:flex;align-items:center;gap:15px;padding:15px 0;border-bottom:1px solid var(--border)}
+.appointment:last-child{border:0}
+.time{font-weight:bold;color:#548578;min-width:55px}
+.patient{flex:1;font-size:14px}
+.patient small{display:block;color:var(--muted);margin-top:5px}
+.status{font-size:11px;background:#E5F2E9;color:#397A57;padding:6px 10px;border-radius:20px}
+.page{display:none}
+.page.active{display:block}
+.btn{background:var(--green);color:white;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;font-size:13px}
+.btn:hover{background:#315652}
+.btn.secondary{background:#E8F0EB;color:var(--green)}
+input,select{padding:12px;border:1px solid var(--border);border-radius:8px;width:100%;font-size:14px;margin:6px 0 15px;background:white}
+label{font-size:12px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:14px 10px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:500}
+.empty{color:var(--muted);font-size:13px;padding:20px 0}
+@media(max-width:850px){
+ .sidebar{width:190px}
+ .cards{grid-template-columns:repeat(2,1fr)}
+ .main{padding:25px 18px}
+}
+@media(max-width:600px){
+ .layout{display:block}
+ .sidebar{width:100%;padding:15px}
+ .logo{font-size:21px}
+ .tagline{margin-bottom:12px}
+ .nav-label{display:none}
+ .nav{display:flex;overflow-x:auto;gap:5px}
+ .nav button{white-space:nowrap;width:auto;font-size:12px;padding:10px}
+ .cards{gap:9px}
+ .card{padding:14px}
+ .card-value{font-size:22px}
+ .top{margin-bottom:23px}
+}
+
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}
+.auth-card{width:min(100%,440px);background:#fff;border:1px solid var(--border);border-radius:18px;padding:30px;box-shadow:0 12px 40px rgba(25,59,58,.08)}
+.auth-brand{font-size:26px;font-weight:750;color:var(--green);margin-bottom:6px}
+.auth-intro{font-size:13px;color:var(--muted);margin:0 0 24px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:22px}
+.auth-tabs button{flex:1;border:1px solid var(--border);background:#f7f9f6;color:var(--green);padding:11px;border-radius:8px;cursor:pointer}
+.auth-tabs button.active{background:var(--green);color:white}
+.auth-card .btn{width:100%;margin-top:6px}
+.auth-message{font-size:13px;line-height:1.5;margin-top:15px;color:var(--green)}
+.auth-note{font-size:11px;color:var(--muted);margin-top:18px;line-height:1.5}
+#appLayout{display:none}
+</style>
+</head>
+<body>
+
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-brand">◉ PsicoFlow</div>
+    <p class="auth-intro">Gestão inteligente para psicólogos</p>
+    <div class="auth-tabs">
+      <button id="showLogin" class="active" type="button">Entrar</button>
+      <button id="showSignup" type="button">Criar conta</button>
+    </div>
+    <form id="authForm">
+      <div id="nameField" style="display:none">
+        <label>Nome profissional</label>
+        <input id="authName" autocomplete="name" placeholder="Seu nome completo">
+      </div>
+      <label>E-mail</label>
+      <input id="authEmail" type="email" autocomplete="email" placeholder="seu@email.com" required>
+      <label>Senha</label>
+      <input id="authPassword" type="password" autocomplete="current-password" placeholder="Mínimo de 6 caracteres" minlength="6" required>
+      <button class="btn" id="authSubmit" type="submit">Entrar</button>
+    </form>
+    <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+    <p class="auth-note">Esta é uma versão inicial. Não insira dados clínicos reais até concluirmos e validarmos todas as medidas de segurança.</p>
+  </div>
+</div>
+<div class="layout" id="appLayout">
+<aside class="sidebar">
+  <div class="logo">◉ PsicoFlow</div>
+  <div class="tagline">GESTÃO INTELIGENTE PARA PSICÓLOGOS</div>
+  <div class="nav-label">MENU PRINCIPAL</div>
+  <nav class="nav">
+    <button class="active" onclick="showPage('inicio',this)">⌂ Início</button>
+    <button onclick="showPage('agenda',this)">▦ Agenda</button>
+    <button onclick="showPage('pacientes',this)">♙ Pacientes</button>
+    <button onclick="showPage('prontuarios',this)">▤ Prontuários</button>
+    <button onclick="showPage('financeiro',this)">◈ Financeiro</button>
+  </nav>
+  <div class="nav-label">SISTEMA</div>
+  <nav class="nav">
+    <button onclick="showPage('config',this)">⚙ Configurações</button>
+  </nav>
+</aside>
+
+<main class="main">
+<header class="top">
+  <div>
+    <h1 id="heading">Visão geral</h1>
+    <div class="subtitle" id="date"></div>
+  </div>
+  <div class="avatar">PS</div>
+</header>
+
+<section class="page active" id="inicio">
+  <h2 style="font-size:20px">Olá, Psicólogo(a)! 👋</h2>
+  <p class="subtitle">Aqui está o resumo da sua rotina profissional.</p>
+  <div class="cards">
+    <div class="card"><div class="card-icon">▦</div><div class="card-value">06</div><div class="card-label">Consultas hoje</div></div>
+    <div class="card"><div class="card-icon">♙</div><div class="card-value" id="total">03</div><div class="card-label">Pacientes cadastrados</div></div>
+    <div class="card"><div class="card-icon">◈</div><div class="card-value">R$ 2.450</div><div class="card-label">Receita do mês</div></div>
+    <div class="card"><div class="card-icon">◷</div><div class="card-value">03</div><div class="card-label">Pagamentos pendentes</div></div>
+  </div>
+  <div class="panel">
+    <h2>Próximos atendimentos</h2>
+    <div id="appointments"></div>
+  </div>
+</section>
+
+<section class="page" id="agenda">
+  <div class="panel">
+    <h2>Minha agenda</h2>
+    <p class="subtitle">Programação demonstrativa.</p>
+    <div id="schedule"></div>
+    <br><button class="btn" onclick="alert('O agendamento será conectado ao banco de dados na próxima etapa.')">+ Novo agendamento</button>
+  </div>
+</section>
+
+<section class="page" id="pacientes">
+  <div class="panel">
+    <h2>Cadastro de pacientes</h2>
+    <form id="patientForm">
+      <label>Nome do paciente</label>
+      <input id="patientName" placeholder="Digite o nome" required>
+      <label>E-mail (opcional)</label>
+      <input id="patientEmail" type="email" placeholder="E-mail">
+      <button class="btn" type="submit">Cadastrar paciente</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Meus pacientes</h2>
+    <table>
+      <thead><tr><th>Nome</th><th>E-mail</th></tr></thead>
+      <tbody id="patientList"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="page" id="prontuarios">
+  <div class="panel">
+    <h2>Prontuários psicológicos</h2>
+    <p class="subtitle">Área reservada aos registros clínicos.</p>
+    <p>Estrutura prevista para:</p>
+    <ul>
+      <li>Anamnese e histórico.</li>
+      <li>Evolução por sessão.</li>
+      <li>Documentos profissionais.</li>
+      <li>Histórico de acompanhamento.</li>
+    </ul>
+    <p class="subtitle">A funcionalidade será implementada com autenticação e proteção de dados antes de receber informações reais.</p>
+  </div>
+</section>
+
+<section class="page" id="financeiro">
+  <div class="cards">
+    <div class="card"><div class="card-label">Receita mensal</div><div class="card-value">R$ 2.450</div></div>
+    <div class="card"><div class="card-label">Pendências</div><div class="card-value">R$ 450</div></div>
+  </div>
+  <div class="panel">
+    <h2>Resumo financeiro</h2>
+    <p>Recebimentos demonstrativos: R$ 2.000,00</p>
+    <p>Valores pendentes: R$ 450,00</p>
+  </div>
+</section>
+
+<section class="page" id="config">
+  <div class="panel">
+    <h2>Configurações</h2>
+    <label>Nome profissional</label>
+    <input placeholder="Nome do psicólogo">
+    <label>CRP</label>
+    <input placeholder="Número do CRP">
+    <label>Valor padrão da sessão</label>
+    <input type="number" placeholder="0,00">
+    <button class="btn" onclick="alert('As configurações serão salvas após a integração com o banco de dados.')">Salvar configurações</button>
+  </div>
+</section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const demoPatients=[
+ {name:"Mariana Oliveira",email:"mariana@exemplo.com"},
+ {name:"Lucas Ferreira",email:"lucas@exemplo.com"},
+ {name:"Camila Santos",email:"camila@exemplo.com"}
+];
+const demoAppointments=[
+ {time:"09:00",name:"Mariana Oliveira",type:"Presencial"},
+ {time:"10:30",name:"Lucas Ferreira",type:"Online"},
+ {time:"14:00",name:"Camila Santos",type:"Presencial"}
+];
+function showPage(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ const names={inicio:"Visão geral",agenda:"Agenda",pacientes:"Pacientes",prontuarios:"Prontuários",financeiro:"Financeiro",config:"Configurações"};
+ document.getElementById("heading").textContent=names[id];
+}
+function renderPatients(){
+ document.getElementById("patientList").innerHTML=demoPatients.map(p=>
+ `<tr><td>${escapeHTML(p.name)}</td><td>${escapeHTML(p.email||"Não informado")}</td></tr>`
+ ).join("");
+ document.getElementById("total").textContent=String(demoPatients.length).padStart(2,"0");
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function renderAppointments(){
+ const html=demoAppointments.map(a=>`
+ <div class="appointment"><div class="time">${a.time}</div>
+ <div class="patient">${a.name}<small>${a.type}</small></div>
+ <span class="status">Agendado</span></div>`).join("");
+ document.getElementById("appointments").innerHTML=html;
+ document.getElementById("schedule").innerHTML=html;
+}
+document.getElementById("patientForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ demoPatients.push({
+ name:document.getElementById("patientName").value.trim(),
+ email:document.getElementById("patientEmail").value.trim()
+ });
+ renderPatients();
+ e.target.reset();
+ alert("Paciente adicionado nesta demonstração!");
+});
+document.getElementById("date").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+renderPatients();
+renderAppointments();
+</script>
+
+<script>
+(() => {
+  const SUPABASE_URL = "https://crwhsprbduevbwocxlcx.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_-wbhAAyokO9wfccRESklSQ_aRsuoinK";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const authScreen = document.getElementById("authScreen");
+  const appLayout = document.getElementById("appLayout");
+  const form = document.getElementById("authForm");
+  const message = document.getElementById("authMessage");
+  const nameField = document.getElementById("nameField");
+  const nameInput = document.getElementById("authName");
+  const emailInput = document.getElementById("authEmail");
+  const passwordInput = document.getElementById("authPassword");
+  const submit = document.getElementById("authSubmit");
+  const loginTab = document.getElementById("showLogin");
+  const signupTab = document.getElementById("showSignup");
+  let mode = "login";
+
+  function setMode(next) {
+    mode = next;
+    const signup = mode === "signup";
+    nameField.style.display = signup ? "block" : "none";
+    nameInput.required = signup;
+    loginTab.classList.toggle("active", !signup);
+    signupTab.classList.toggle("active", signup);
+    submit.textContent = signup ? "Criar conta" : "Entrar";
+    passwordInput.autocomplete = signup ? "new-password" : "current-password";
+    message.textContent = "";
+  }
+  loginTab.addEventListener("click", () => setMode("login"));
+  signupTab.addEventListener("click", () => setMode("signup"));
+
+  async function ensureProfile(user, fallbackName) {
+    const { data, error } = await client.from("profissionais")
+      .select("id").eq("id", user.id).maybeSingle();
+    if (error) throw error;
+    if (!data) {
+      const name = user.user_metadata?.nome || fallbackName || user.email || "Profissional";
+      const { error: insertError } = await client.from("profissionais")
+        .insert({ id: user.id, nome: name });
+      if (insertError) throw insertError;
+    }
+  }
+
+  function showApp() {
+    authScreen.style.display = "none";
+    appLayout.style.display = "flex";
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    message.textContent = "";
+    submit.disabled = true;
+    submit.textContent = mode === "signup" ? "Criando conta..." : "Entrando...";
+    try {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (mode === "signup") {
+        const nome = nameInput.value.trim();
+        const { data, error } = await client.auth.signUp({
+          email, password, options: { data: { nome } }
+        });
+        if (error) throw error;
+        if (data.session && data.user) {
+          await ensureProfile(data.user, nome);
+          message.textContent = "Conta criada. Você já pode começar.";
+          showApp();
+        } else {
+          message.textContent = "Cadastro iniciado. Verifique seu e-mail para confirmar a conta e depois entre.";
+          setMode("login");
+        }
+      } else {
+        const { data, error } = await client.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await ensureProfile(data.user);
+        showApp();
+      }
+    } catch (error) {
+      message.textContent = error.message || "Não foi possível concluir. Tente novamente.";
+    } finally {
+      submit.disabled = false;
+      submit.textContent = mode === "signup" ? "Criar conta" : "Entrar";
+    }
+  });
+
+  client.auth.onAuthStateChange(async (event, session) => {
+    if (session?.user && event === "SIGNED_IN") {
+      try {
+        await ensureProfile(session.user);
+        showApp();
+      } catch (error) {
+        message.textContent = error.message || "Não foi possível carregar seu perfil.";
+      }
+    }
+  });
+
+  // Mantém a sessão entre visitas; logout será acrescentado na próxima etapa.
+  client.auth.getSession().then(async ({ data, error }) => {
+    if (error) {
+      message.textContent = error.message;
+      return;
+    }
+    if (data.session?.user) {
+      try {
+        await ensureProfile(data.session.user);
+        showApp();
+      } catch (err) {
+        message.textContent = err.message || "Não foi possível carregar seu perfil.";
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
